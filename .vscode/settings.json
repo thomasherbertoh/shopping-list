@@ -1,0 +1,7 @@
+{
+    "rust-analyzer.cargo.target": "aarch64-linux-android",
+    "rust-analyzer.check.extraArgs": [
+        "--target",
+        "aarch64-linux-android"
+    ]
+}
