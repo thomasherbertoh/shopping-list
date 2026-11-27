@@ -2,7 +2,7 @@ use android_activity::AndroidApp;
 use android_logger::Config;
 use eframe::{
     APP_KEY, App, Frame, NativeOptions, Result, Storage,
-    egui::{CentralPanel, Ui},
+    egui::{CentralPanel, Color32, RichText, Ui},
 };
 use log::LevelFilter;
 use serde::{Deserialize, Serialize};
@@ -11,13 +11,12 @@ use serde::{Deserialize, Serialize};
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) -> Result {
     android_logger::init_once(Config::default().with_max_level(LevelFilter::Info));
-    let options = NativeOptions {
-        android_app: Some(app),
-        ..Default::default()
-    };
     eframe::run_native(
         "Shopping List",
-        options,
+        NativeOptions {
+            android_app: Some(app),
+            ..Default::default()
+        },
         Box::new(|_| Ok(Box::new(ShoppingListApp::default()))),
     )
 }
@@ -31,10 +30,22 @@ struct ShoppingListApp {
 impl App for ShoppingListApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         CentralPanel::default().show(ui, |ui| {
+            ui.set_pixels_per_point(3.0);
+
+            // avoid notch area
             let screen_height = ui.input(|input_state| input_state.viewport_rect().height());
             let top_buffer = (screen_height * 0.05).max(28.0);
             ui.add_space(top_buffer);
-            ui.heading("Shopping List");
+
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("Shopping List")
+                        .heading()
+                        .color(Color32::from_rgb(100, 175, 200)),
+                );
+            });
+
+            ui.separator();
 
             ui.horizontal(|ui| {
                 ui.text_edit_singleline(&mut self.input);
