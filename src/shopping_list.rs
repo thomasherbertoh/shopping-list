@@ -1,13 +1,15 @@
-use eframe::{
-    Frame,
-    egui::{CentralPanel, Color32, RichText, Ui},
-};
+use eframe::egui::{CentralPanel, Color32, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
-use crate::{error_window::ErrorWindow, list_item::ListItem};
+use crate::{
+    adder::Adder,
+    error_window::ErrorWindow,
+    list_item::{ListItem, ListItemError},
+};
 
 #[derive(Default, Deserialize, Serialize)]
 pub struct ShoppingList {
+    adder: Adder,
     items: Vec<ListItem>,
     input: String,
     pub error_windows: Vec<ErrorWindow>,
@@ -16,14 +18,15 @@ pub struct ShoppingList {
 impl ShoppingList {
     pub fn new(items: Vec<ListItem>, input: String) -> Self {
         Self {
+            adder: Adder::new(),
             items,
             input,
             error_windows: Vec::new(),
         }
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, _frame: &mut Frame) {
-        CentralPanel::default().show(ui, |ui| {
+    pub fn draw(&mut self, ui: &mut Ui) {
+        CentralPanel::default().show(ui, |ui: &mut Ui| {
             ui.set_pixels_per_point(3.0);
 
             // avoid notch area
@@ -41,27 +44,26 @@ impl ShoppingList {
 
             ui.separator();
 
-            ui.horizontal(|ui| {
-                ui.text_edit_singleline(&mut self.input);
-                if ui.button("Add").clicked() {
-                    match ListItem::new(&self.input, 1, 3) {
-                        Some(list_item) => self.items.push(list_item),
-                        None => {
-                            self.error("Error".into(),
-                                format!(
-                                    "There was an error while creating the item with name `{}`. Did you remember to insert a name?",
-                                    self.input
-                                ));
+            self.adder.draw(ui);
+
+            if self.adder.is_ready() {
+                match self.adder.add() {
+                    Ok(list_item) => self.items.push(list_item),
+                    Err(list_item_error) => match list_item_error {
+                        ListItemError::ParseInt(parse_int_error) => {
+                            self.error("Invalid Quantity".into(), parse_int_error.to_string())
                         }
-                    }
-                    self.input.clear();
+                        ListItemError::InvalidName(content) => {
+                            self.error("Invalid Name".into(), content.into())
+                        }
+                    },
                 }
-            });
+            }
 
             ui.separator();
 
             for item in &self.items {
-                item.add(ui);
+                item.draw(ui);
             }
         });
     }

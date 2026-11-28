@@ -1,0 +1,54 @@
+use eframe::egui::{TextEdit, Ui};
+use serde::{Deserialize, Serialize};
+
+use crate::list_item::{ListItem, ListItemError};
+
+#[derive(Default, Deserialize, Serialize)]
+pub struct Adder {
+    item_name: String,
+    quantity: String,
+    target_quantity: String,
+    ready: bool,
+}
+
+impl Adder {
+    pub fn new() -> Self {
+        Self {
+            item_name: "".into(),
+            quantity: "".into(),
+            target_quantity: "".into(),
+            ready: false,
+        }
+    }
+
+    pub fn draw(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            ui.label("Item name:");
+            ui.add(TextEdit::singleline(&mut self.item_name).desired_width(140.0));
+        });
+
+        ui.horizontal(|ui| {
+            ui.label("Current quantity/target quantity:");
+            ui.add(TextEdit::singleline(&mut self.quantity).desired_width(50.0));
+            ui.label("/");
+            ui.add(TextEdit::singleline(&mut self.target_quantity).desired_width(50.0));
+        });
+
+        if ui.button("Add").clicked() {
+            self.ready = true;
+        }
+    }
+
+    pub fn add(&mut self) -> Result<ListItem, ListItemError> {
+        self.ready = false;
+        ListItem::new(
+            &self.item_name,
+            self.quantity.clone(),
+            self.target_quantity.clone(),
+        )
+    }
+
+    pub fn is_ready(&self) -> bool {
+        self.ready
+    }
+}

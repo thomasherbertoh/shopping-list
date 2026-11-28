@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::shopping_list::ShoppingList;
 
+mod adder;
 mod error_window;
 mod list_item;
 mod shopping_list;
@@ -38,8 +39,9 @@ impl ShoppingListApp {
 }
 
 impl App for ShoppingListApp {
-    fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
-        ShoppingList::draw(&mut self.shopping_list, ui, frame);
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
+        ShoppingList::draw(&mut self.shopping_list, ui);
+
         self.shopping_list.error_windows.retain_mut(|error_window| {
             error_window.open(ui);
             error_window.is_open()
