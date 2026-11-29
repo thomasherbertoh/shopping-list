@@ -4,14 +4,14 @@ use serde::{Deserialize, Serialize};
 use crate::list_item::{ListItem, ListItemError};
 
 #[derive(Default, Deserialize, Serialize)]
-pub struct Adder {
+pub struct ItemAdder {
     item_name: String,
     quantity: String,
     target_quantity: String,
     ready: bool,
 }
 
-impl Adder {
+impl ItemAdder {
     pub fn new() -> Self {
         Self {
             item_name: "".into(),

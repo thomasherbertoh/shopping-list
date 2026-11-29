@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::shopping_list::ShoppingList;
 
-mod adder;
 mod error_window;
+mod item_adder;
 mod list_item;
 mod shopping_list;
 
@@ -33,7 +33,7 @@ pub struct ShoppingListApp {
 impl ShoppingListApp {
     pub fn new() -> Self {
         Self {
-            shopping_list: ShoppingList::new(Vec::new(), String::new()),
+            shopping_list: ShoppingList::new(Vec::new()),
         }
     }
 }
