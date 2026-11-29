@@ -23,6 +23,10 @@ enum ItemStatus {
 }
 
 impl ItemStatus {
+    pub fn get_item_status_from_item(list_item: &ListItem) -> ItemStatus {
+        Self::get_item_status(list_item.quantity, list_item.target_quantity)
+    }
+
     pub fn get_item_status(quantity: usize, target_quantity: usize) -> ItemStatus {
         if target_quantity == 0 {
             return ItemStatus::Low;
@@ -68,7 +72,7 @@ impl ListItem {
         })
     }
 
-    pub fn draw(&self, ui: &mut Ui) {
+    pub fn draw(&mut self, ui: &mut Ui) {
         const TOTAL_QUANTITY_COLOUR: Color32 = Color32::from_rgb(0, 255, 0);
         ui.horizontal(|ui| {
             ui.label(self.name.clone());
@@ -77,6 +81,13 @@ impl ListItem {
             ui.label(
                 RichText::new(format!("{}", self.target_quantity)).color(TOTAL_QUANTITY_COLOUR),
             );
+
+            if ui.button("+").clicked() {
+                self.increment_quantity();
+            }
+            if ui.button("-").clicked() {
+                self.decrement_quantity();
+            }
         });
     }
 
@@ -91,6 +102,18 @@ impl ListItem {
             ItemStatus::Medium => MEDIUM_QUANTITY_COLOUR,
             ItemStatus::High => HIGH_QUANTITY_COLOUR,
             ItemStatus::Excellent => EXCELLENT_QUANTITY_COLOUR,
+        }
+    }
+
+    fn increment_quantity(&mut self) {
+        self.quantity += 1;
+        self.item_status = ItemStatus::get_item_status_from_item(self);
+    }
+
+    fn decrement_quantity(&mut self) {
+        if self.quantity > 0 {
+            self.quantity -= 1;
+            self.item_status = ItemStatus::get_item_status_from_item(self);
         }
     }
 }

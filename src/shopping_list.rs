@@ -62,7 +62,7 @@ impl ShoppingList {
 
             ui.separator();
 
-            for item in &self.items {
+            for item in &mut self.items {
                 item.draw(ui);
             }
         });
