@@ -72,7 +72,10 @@ impl ListItem {
         })
     }
 
-    pub fn draw(&mut self, ui: &mut Ui) {
+    /// Draws the list item and returns `true` if there's a reason to persist it, false otherwise.
+    pub fn draw(&mut self, ui: &mut Ui) -> bool {
+        let mut persist = false;
+
         const TOTAL_QUANTITY_COLOUR: Color32 = Color32::from_rgb(0, 255, 0);
         ui.horizontal(|ui| {
             ui.label(self.name.clone());
@@ -83,12 +86,14 @@ impl ListItem {
             );
 
             if ui.button("+").clicked() {
-                self.increment_quantity();
+                persist = persist || self.increment_quantity();
             }
             if ui.button("-").clicked() {
-                self.decrement_quantity();
+                persist = persist || self.decrement_quantity();
             }
         });
+
+        persist
     }
 
     fn get_quantity_colour(&self) -> Color32 {
@@ -105,15 +110,21 @@ impl ListItem {
         }
     }
 
-    fn increment_quantity(&mut self) {
+    /// Increments the quantity and returns `true` to say it should be persisted.
+    fn increment_quantity(&mut self) -> bool {
         self.quantity += 1;
         self.item_status = ItemStatus::get_item_status_from_item(self);
+        true
     }
 
-    fn decrement_quantity(&mut self) {
+    /// Attempts to decrement the quantity and returns `true` if it was successful to say it should be persisted, `false` otherwise.
+    fn decrement_quantity(&mut self) -> bool {
         if self.quantity > 0 {
             self.quantity -= 1;
             self.item_status = ItemStatus::get_item_status_from_item(self);
+            true
+        } else {
+            false // nothing changed
         }
     }
 }

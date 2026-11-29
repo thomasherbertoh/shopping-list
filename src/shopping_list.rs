@@ -15,15 +15,9 @@ pub struct ShoppingList {
 }
 
 impl ShoppingList {
-    pub fn new(list_items: Vec<ListItem>) -> Self {
-        Self {
-            item_adder: ItemAdder::new(),
-            list_items,
-            error_windows: Vec::new(),
-        }
-    }
-
-    pub fn draw(&mut self, ui: &mut Ui) {
+    /// Draws the shopping list and returns `true` if there's a reason to persist it, `false` otherwise.
+    pub fn draw(&mut self, ui: &mut Ui) -> bool {
+        let mut persist = false;
         CentralPanel::default().show(ui, |ui: &mut Ui| {
             ui.set_pixels_per_point(3.0);
 
@@ -56,14 +50,16 @@ impl ShoppingList {
                         }
                     },
                 }
+                persist = true;
             }
 
             ui.separator();
 
             for list_item in &mut self.list_items {
-                list_item.draw(ui);
+                persist = persist || list_item.draw(ui);
             }
         });
+        persist
     }
 
     fn error(&mut self, title: String, content: String) {

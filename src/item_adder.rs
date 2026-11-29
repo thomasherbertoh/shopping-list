@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::list_item::{ListItem, ListItemError};
 
-#[derive(Default, Deserialize, Serialize)]
+#[derive(Deserialize, Serialize)]
 pub struct ItemAdder {
     item_name: String,
     quantity: String,
@@ -11,8 +11,8 @@ pub struct ItemAdder {
     ready: bool,
 }
 
-impl ItemAdder {
-    pub fn new() -> Self {
+impl Default for ItemAdder {
+    fn default() -> Self {
         Self {
             item_name: "".into(),
             quantity: "".into(),
@@ -20,7 +20,9 @@ impl ItemAdder {
             ready: false,
         }
     }
+}
 
+impl ItemAdder {
     pub fn draw(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             ui.label("Item name:");
