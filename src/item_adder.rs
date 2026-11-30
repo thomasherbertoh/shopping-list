@@ -43,12 +43,14 @@ impl ItemAdder {
     }
 
     pub fn add(&mut self) -> Result<ListItem, ListItemError> {
-        self.ready = false;
-        ListItem::new(
+        let new_item = ListItem::new(
             &self.item_name,
             self.quantity.clone(),
             self.target_quantity.clone(),
-        )
+        )?;
+
+        *self = Self::default();
+        Ok(new_item)
     }
 
     pub fn is_ready(&self) -> bool {
