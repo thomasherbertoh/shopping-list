@@ -45,6 +45,24 @@ impl ItemGrouper {
         }
     }
 
+    fn remove_item(&mut self, item_status: &ItemStatus, item_name: &str) {
+        // Find the vector that corresponds to the given `item_status`
+        let Some(items) = self.grouped.get_mut(item_status) else {
+            return;
+        };
+
+        // Find the location in the vector
+        let Some(pos) = items
+            .iter()
+            .position(|list_item| list_item.name == item_name)
+        else {
+            return;
+        };
+
+        // Remove the item
+        items.remove(pos);
+    }
+
     fn update_statuses(&mut self) {
         let mut moves = Vec::new();
 
@@ -62,6 +80,24 @@ impl ItemGrouper {
 
         for (from, to, name) in moves {
             self.move_item(from, to, &name);
+        }
+    }
+
+    fn drop_droppables(&mut self) {
+        let mut to_remove = Vec::new();
+        for item_status in ItemStatus::iter() {
+            let status = item_status;
+            let items = self.items_for_mut(status);
+
+            for item in items.iter_mut() {
+                if item.is_droppable() {
+                    to_remove.push((item_status, item.name.clone()));
+                }
+            }
+        }
+
+        for (item_status, item_name) in to_remove {
+            self.remove_item(item_status, &item_name);
         }
     }
 
@@ -86,6 +122,8 @@ impl ItemGrouper {
         }
 
         self.update_statuses();
+
+        self.drop_droppables();
 
         persist
     }

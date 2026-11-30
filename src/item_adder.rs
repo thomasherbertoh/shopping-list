@@ -8,6 +8,7 @@ pub struct ItemAdder {
     item_name: String,
     quantity: String,
     target_quantity: String,
+    /// Set to `true` when we have an item to add
     ready: bool,
 }
 

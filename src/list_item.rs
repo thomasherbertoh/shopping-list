@@ -1,7 +1,7 @@
 use core::cmp::Ordering;
 use std::num::ParseIntError;
 
-use eframe::egui::{Color32, RichText, Ui};
+use eframe::egui::{Button, Color32, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
 use crate::item_status::ItemStatus;
@@ -22,6 +22,8 @@ pub struct ListItem {
     pub name: String,
     pub quantity: usize,
     pub target_quantity: usize,
+    /// Set to `true` when we want to remove the item from the list
+    to_drop: bool,
 }
 
 impl ListItem {
@@ -39,6 +41,7 @@ impl ListItem {
             name: name.into(),
             quantity,
             target_quantity,
+            to_drop: false,
         })
     }
 
@@ -64,6 +67,14 @@ impl ListItem {
             if ui.button("-").clicked() {
                 persist = persist || self.decrement_quantity();
             }
+
+            ui.add_space(50.0);
+
+            let remove_button = Button::new(RichText::new("x").color(Color32::from_rgb(255, 0, 0)));
+
+            if ui.add(remove_button).clicked() {
+                persist = persist || self.drop_item();
+            }
         });
 
         persist
@@ -85,6 +96,16 @@ impl ListItem {
         } else {
             false // nothing changed
         }
+    }
+
+    // Marks the current item to be dropped and returns `true` to say it should be persisted.
+    fn drop_item(&mut self) -> bool {
+        self.to_drop = true;
+        true
+    }
+
+    pub fn is_droppable(&self) -> bool {
+        self.to_drop
     }
 }
 
