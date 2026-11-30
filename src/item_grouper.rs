@@ -63,42 +63,56 @@ impl ItemGrouper {
         items.remove(pos);
     }
 
-    fn update_statuses(&mut self) {
-        let mut moves = Vec::new();
+    /// Takes a predicate according to which we should apply the given `Apply` to an item
+    fn apply_per_item<T, Pred, Apply>(&mut self, mut predicate: Pred, mut apply: Apply)
+    where
+        Pred: FnMut(ItemStatus, &mut ListItem) -> Option<T>,
+        Apply: FnMut(&mut Self, T),
+    {
+        let mut actions = Vec::new();
 
         for item_status in ItemStatus::iter() {
             let status = item_status;
             let items = self.items_for_mut(status);
 
             for item in items.iter_mut() {
-                let new_item_status = ItemStatus::get_item_status_from_item(item);
-                if *item_status != new_item_status {
-                    moves.push((item_status, new_item_status, item.name.clone()));
+                if let Some(action) = predicate(status.clone(), item) {
+                    actions.push(action);
                 }
             }
         }
 
-        for (from, to, name) in moves {
-            self.move_item(from, to, &name);
+        for action in actions {
+            apply(self, action);
         }
     }
 
+    fn update_statuses(&mut self) {
+        self.apply_per_item(
+            |item_status, item| {
+                let new_status = ItemStatus::get_item_status_from_item(item);
+                (item_status != new_status).then_some((item_status, new_status, item.name.clone()))
+            },
+            |grouper, (from, to, name)| {
+                grouper.move_item(&from, to, &name);
+            },
+        );
+    }
+
     fn drop_droppables(&mut self) {
-        let mut to_remove = Vec::new();
-        for item_status in ItemStatus::iter() {
-            let status = item_status;
-            let items = self.items_for_mut(status);
+        self.apply_per_item(
+            |item_status, item| {
+                item.is_droppable()
+                    .then_some((item_status, item.name.clone()))
+            },
+            |grouper, (item_status, name)| grouper.remove_item(&item_status, &name),
+        );
+    }
 
-            for item in items.iter_mut() {
-                if item.is_droppable() {
-                    to_remove.push((item_status, item.name.clone()));
-                }
-            }
-        }
-
-        for (item_status, item_name) in to_remove {
-            self.remove_item(item_status, &item_name);
-        }
+    /// Functions to be run after the draw loop for the grouper
+    fn after_draw(&mut self) {
+        self.update_statuses();
+        self.drop_droppables();
     }
 
     /// Draws the item grouper and returns `true` if there's a reason to persist it, `false` otherwise
@@ -121,9 +135,7 @@ impl ItemGrouper {
             }
         }
 
-        self.update_statuses();
-
-        self.drop_droppables();
+        self.after_draw();
 
         persist
     }

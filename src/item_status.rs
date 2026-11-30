@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::list_item::ListItem;
 
-#[derive(Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize)]
 pub enum ItemStatus {
     Low,
     Medium,
