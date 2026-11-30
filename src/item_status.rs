@@ -67,9 +67,9 @@ impl ItemStatus {
         Self::ALL.iter()
     }
 
-    pub fn draw(&self, ui: &mut Ui) {
+    pub fn draw(&self, ui: &mut Ui, num: usize) {
         ui.label(
-            RichText::new(Self::get_name_for_status(self))
+            RichText::new(format!("{} ({})", Self::get_name_for_status(self), num))
                 .heading()
                 .color(Self::get_colour_for_status(self)),
         );

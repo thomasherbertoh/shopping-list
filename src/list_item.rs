@@ -1,3 +1,4 @@
+use core::cmp::Ordering;
 use std::num::ParseIntError;
 
 use eframe::egui::{Color32, RichText, Ui};
@@ -16,7 +17,7 @@ impl From<ParseIntError> for ListItemError {
     }
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Eq, PartialEq, Serialize)]
 pub struct ListItem {
     pub name: String,
     pub quantity: usize,
@@ -84,5 +85,17 @@ impl ListItem {
         } else {
             false // nothing changed
         }
+    }
+}
+
+impl Ord for ListItem {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.name.cmp(&other.name)
+    }
+}
+
+impl PartialOrd for ListItem {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
     }
 }

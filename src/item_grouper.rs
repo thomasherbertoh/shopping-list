@@ -72,10 +72,11 @@ impl ItemGrouper {
         for item_status in ItemStatus::iter() {
             let items = self.items_for_mut(item_status);
             if !items.is_empty() {
-                item_status.draw(ui);
+                item_status.draw(ui, items.len());
 
                 ui.separator();
 
+                items.sort();
                 for item in items.iter_mut() {
                     persist = persist || item.draw(ui);
                 }
