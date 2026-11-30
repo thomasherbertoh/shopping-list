@@ -11,6 +11,8 @@ use crate::shopping_list::ShoppingList;
 
 mod error_window;
 mod item_adder;
+mod item_grouper;
+mod item_status;
 mod list_item;
 mod shopping_list;
 

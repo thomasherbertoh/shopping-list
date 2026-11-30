@@ -3,6 +3,8 @@ use std::num::ParseIntError;
 use eframe::egui::{Color32, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
+use crate::item_status::ItemStatus;
+
 pub enum ListItemError {
     ParseInt(ParseIntError),
     InvalidName(&'static str),
@@ -15,42 +17,10 @@ impl From<ParseIntError> for ListItemError {
 }
 
 #[derive(Deserialize, Serialize)]
-enum ItemStatus {
-    Low,
-    Medium,
-    High,
-    Excellent,
-}
-
-impl ItemStatus {
-    pub fn get_item_status_from_item(list_item: &ListItem) -> ItemStatus {
-        Self::get_item_status(list_item.quantity, list_item.target_quantity)
-    }
-
-    pub fn get_item_status(quantity: usize, target_quantity: usize) -> ItemStatus {
-        if target_quantity == 0 {
-            return ItemStatus::Low;
-        }
-        let quantity_percent = quantity as f32 / target_quantity as f32;
-
-        if quantity_percent < 0.3 {
-            ItemStatus::Low
-        } else if (0.3..=0.7).contains(&quantity_percent) {
-            ItemStatus::Medium
-        } else if quantity_percent <= 1.0 {
-            ItemStatus::High
-        } else {
-            ItemStatus::Excellent
-        }
-    }
-}
-
-#[derive(Deserialize, Serialize)]
 pub struct ListItem {
-    name: String,
-    quantity: usize,
-    target_quantity: usize,
-    item_status: ItemStatus,
+    pub name: String,
+    pub quantity: usize,
+    pub target_quantity: usize,
 }
 
 impl ListItem {
@@ -68,7 +38,6 @@ impl ListItem {
             name: name.into(),
             quantity,
             target_quantity,
-            item_status: ItemStatus::get_item_status(quantity, target_quantity),
         })
     }
 
@@ -79,7 +48,10 @@ impl ListItem {
         const TOTAL_QUANTITY_COLOUR: Color32 = Color32::from_rgb(0, 255, 0);
         ui.horizontal(|ui| {
             ui.label(self.name.clone());
-            ui.label(RichText::new(format!("{}", self.quantity)).color(self.get_quantity_colour()));
+            ui.label(
+                RichText::new(format!("{}", self.quantity))
+                    .color(ItemStatus::get_status_colour_for_item(self)),
+            );
             ui.label("/");
             ui.label(
                 RichText::new(format!("{}", self.target_quantity)).color(TOTAL_QUANTITY_COLOUR),
@@ -96,24 +68,10 @@ impl ListItem {
         persist
     }
 
-    fn get_quantity_colour(&self) -> Color32 {
-        const LOW_QUANTITY_COLOUR: Color32 = Color32::from_rgb(255, 0, 0);
-        const MEDIUM_QUANTITY_COLOUR: Color32 = Color32::from_rgb(255, 255, 0);
-        const HIGH_QUANTITY_COLOUR: Color32 = Color32::from_rgb(0, 255, 0);
-        const EXCELLENT_QUANTITY_COLOUR: Color32 = Color32::from_rgb(100, 175, 200);
-
-        match self.item_status {
-            ItemStatus::Low => LOW_QUANTITY_COLOUR,
-            ItemStatus::Medium => MEDIUM_QUANTITY_COLOUR,
-            ItemStatus::High => HIGH_QUANTITY_COLOUR,
-            ItemStatus::Excellent => EXCELLENT_QUANTITY_COLOUR,
-        }
-    }
-
     /// Increments the quantity and returns `true` to say it should be persisted.
     fn increment_quantity(&mut self) -> bool {
         self.quantity += 1;
-        self.item_status = ItemStatus::get_item_status_from_item(self);
+
         true
     }
 
@@ -121,7 +79,7 @@ impl ListItem {
     fn decrement_quantity(&mut self) -> bool {
         if self.quantity > 0 {
             self.quantity -= 1;
-            self.item_status = ItemStatus::get_item_status_from_item(self);
+
             true
         } else {
             false // nothing changed

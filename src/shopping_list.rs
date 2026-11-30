@@ -2,15 +2,14 @@ use eframe::egui::{CentralPanel, Color32, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    error_window::ErrorWindow,
-    item_adder::ItemAdder,
-    list_item::{ListItem, ListItemError},
+    error_window::ErrorWindow, item_adder::ItemAdder, item_grouper::ItemGrouper,
+    list_item::ListItemError,
 };
 
 #[derive(Default, Deserialize, Serialize)]
 pub struct ShoppingList {
     item_adder: ItemAdder,
-    list_items: Vec<ListItem>,
+    item_grouper: ItemGrouper,
     pub error_windows: Vec<ErrorWindow>,
 }
 
@@ -40,7 +39,7 @@ impl ShoppingList {
 
             if self.item_adder.is_ready() {
                 match self.item_adder.add() {
-                    Ok(list_item) => self.list_items.push(list_item),
+                    Ok(list_item) => self.item_grouper.insert(list_item),
                     Err(list_item_error) => match list_item_error {
                         ListItemError::ParseInt(parse_int_error) => {
                             self.error("Invalid Quantity".into(), parse_int_error.to_string())
@@ -55,9 +54,7 @@ impl ShoppingList {
 
             ui.separator();
 
-            for list_item in &mut self.list_items {
-                persist = persist || list_item.draw(ui);
-            }
+            persist = persist || self.item_grouper.draw(ui);
         });
         persist
     }
