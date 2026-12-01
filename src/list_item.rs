@@ -1,7 +1,7 @@
 use core::cmp::Ordering;
 use std::num::ParseIntError;
 
-use eframe::egui::{Button, Color32, RichText, Ui};
+use eframe::egui::{Align, Button, Color32, Layout, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
 use crate::item_status::ItemStatus;
@@ -68,13 +68,14 @@ impl ListItem {
                 persist = persist || self.decrement_quantity();
             }
 
-            ui.add_space(50.0);
-
-            let remove_button = Button::new(RichText::new("x").color(Color32::from_rgb(255, 0, 0)));
-
-            if ui.add(remove_button).clicked() {
-                persist = persist || self.drop_item();
-            }
+            // Align the delete button to the right
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let remove_button =
+                    Button::new(RichText::new("x").color(Color32::from_rgb(255, 0, 0)));
+                if ui.add(remove_button).clicked() {
+                    persist = persist || self.drop_item();
+                }
+            });
         });
 
         persist
