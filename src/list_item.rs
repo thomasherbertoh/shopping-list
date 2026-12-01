@@ -1,7 +1,7 @@
 use core::cmp::Ordering;
 use std::num::ParseIntError;
 
-use eframe::egui::{Align, Button, Color32, Layout, RichText, Ui};
+use eframe::egui::{Align, Button, Color32, Frame, Layout, RichText, Ui};
 use serde::{Deserialize, Serialize};
 
 use crate::item_status::ItemStatus;
@@ -46,37 +46,51 @@ impl ListItem {
     }
 
     /// Draws the list item and returns `true` if there's a reason to persist it, false otherwise.
-    pub fn draw(&mut self, ui: &mut Ui) -> bool {
+    pub fn draw(&mut self, ui: &mut Ui, ind: usize) -> bool {
         let mut persist = false;
 
         const TOTAL_QUANTITY_COLOUR: Color32 = Color32::from_rgb(0, 255, 0);
-        ui.horizontal(|ui| {
-            ui.label(self.name.clone());
-            ui.label(
-                RichText::new(format!("{}", self.quantity))
-                    .color(ItemStatus::get_status_colour_for_item(self)),
-            );
-            ui.label("/");
-            ui.label(
-                RichText::new(format!("{}", self.target_quantity)).color(TOTAL_QUANTITY_COLOUR),
-            );
 
-            if ui.button("+").clicked() {
-                persist = persist || self.increment_quantity();
-            }
-            if ui.button("-").clicked() {
-                persist = persist || self.decrement_quantity();
-            }
+        let base = ui.visuals().panel_fill;
+        let slightly_lighter = base.lerp_to_gamma(Color32::WHITE, 0.12);
 
-            // Align the delete button to the right
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let remove_button =
-                    Button::new(RichText::new("x").color(Color32::from_rgb(255, 0, 0)));
-                if ui.add(remove_button).clicked() {
-                    persist = persist || self.drop_item();
-                }
+        // Every other item has a slightly lighter background colour to help distinguish the rows
+        Frame::new()
+            .fill(if ind.is_multiple_of(2) {
+                base
+            } else {
+                slightly_lighter
+            })
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(self.name.clone());
+                    ui.label(
+                        RichText::new(format!("{}", self.quantity))
+                            .color(ItemStatus::get_status_colour_for_item(self)),
+                    );
+                    ui.label("/");
+                    ui.label(
+                        RichText::new(format!("{}", self.target_quantity))
+                            .color(TOTAL_QUANTITY_COLOUR),
+                    );
+
+                    if ui.button("+").clicked() {
+                        persist = persist || self.increment_quantity();
+                    }
+                    if ui.button("-").clicked() {
+                        persist = persist || self.decrement_quantity();
+                    }
+
+                    // Align the delete button to the right
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let remove_button =
+                            Button::new(RichText::new("x").color(Color32::from_rgb(255, 0, 0)));
+                        if ui.add(remove_button).clicked() {
+                            persist = persist || self.drop_item();
+                        }
+                    });
+                });
             });
-        });
 
         persist
     }

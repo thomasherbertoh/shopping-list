@@ -127,8 +127,8 @@ impl ItemGrouper {
                 ui.separator();
 
                 items.sort();
-                for item in items.iter_mut() {
-                    persist = persist || item.draw(ui);
+                for (i, item) in items.iter_mut().enumerate() {
+                    persist = persist || item.draw(ui, i);
                 }
 
                 ui.separator();
